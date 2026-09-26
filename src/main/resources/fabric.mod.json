@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "pvpmanagermystrix",
+  "version": "${version}",
+  "name": "PvP Manager Mystrix",
+  "description": "Gestor global de PvP para servidores Fabric. Control runtime manual y completamente server-side.",
+  "authors": ["MystrixStudio"],
+  "contact": {
+    "sources": "https://github.com/MystrixStudio/pvpmanagerMystrix"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "server",
+  "entrypoints": {
+    "main": [
+      "com.mystrixstudio.pvpmanager.PvpManagerMystrix"
+    ]
+  },
+  "mixins": [
+    "pvpmanagermystrix.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "fabric-api": ">=0.116.17+1.21.1",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  }
+}
