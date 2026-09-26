@@ -66,6 +66,10 @@ public final class PvpStateStorage {
                     STATE_FILE,
                     exception
             );
+
+            // Repara el archivo con un estado seguro para evitar repetir el
+            // mismo error en cada reinicio.
+            save(false);
             return false;
         }
     }
