@@ -7,7 +7,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.player.Player;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -30,47 +29,71 @@ public final class PvpDamageHandler {
             return true;
         }
 
-        if (!(victim instanceof ServerPlayer)) {
+        if (!(victim instanceof ServerPlayer victimPlayer)) {
             return true;
         }
 
-        return !isPlayerCaused(source);
+        Player responsiblePlayer = findResponsiblePlayer(source);
+        if (responsiblePlayer == null) {
+            return true;
+        }
+
+        // PvP desactivado bloquea únicamente daño causado por OTRO jugador.
+        // El daño auto-infligido sigue siendo válido.
+        return responsiblePlayer.getUUID().equals(victimPlayer.getUUID());
     }
 
-    static boolean isPlayerCaused(DamageSource source) {
-        Set<Entity> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+    static Player findResponsiblePlayer(DamageSource source) {
+        Player causingPlayer = findResponsiblePlayer(
+                source.getEntity(),
+                Collections.newSetFromMap(new IdentityHashMap<>()),
+                0
+        );
 
-        return isControlledByPlayer(source.getEntity(), visited, 0)
-                || isControlledByPlayer(source.getDirectEntity(), visited, 0);
+        if (causingPlayer != null) {
+            return causingPlayer;
+        }
+
+        return findResponsiblePlayer(
+                source.getDirectEntity(),
+                Collections.newSetFromMap(new IdentityHashMap<>()),
+                0
+        );
     }
 
-    private static boolean isControlledByPlayer(
-            @Nullable Entity entity,
+    private static Player findResponsiblePlayer(
+            Entity entity,
             Set<Entity> visited,
             int depth
     ) {
         if (entity == null || depth > MAX_OWNER_DEPTH || !visited.add(entity)) {
-            return false;
+            return null;
         }
 
-        if (entity instanceof Player) {
-            return true;
+        if (entity instanceof Player player) {
+            return player;
         }
 
         if (entity instanceof TraceableEntity traceable) {
             Entity owner = traceable.getOwner();
-            if (owner != entity && isControlledByPlayer(owner, visited, depth + 1)) {
-                return true;
+            if (owner != entity) {
+                Player player = findResponsiblePlayer(owner, visited, depth + 1);
+                if (player != null) {
+                    return player;
+                }
             }
         }
 
         if (entity instanceof OwnableEntity ownable) {
             LivingEntity owner = ownable.getOwner();
-            if (owner != entity && isControlledByPlayer(owner, visited, depth + 1)) {
-                return true;
+            if (owner != entity) {
+                Player player = findResponsiblePlayer(owner, visited, depth + 1);
+                if (player != null) {
+                    return player;
+                }
             }
         }
 
-        return false;
+        return null;
     }
 }
