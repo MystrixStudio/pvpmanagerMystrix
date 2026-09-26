@@ -7,10 +7,27 @@ Gestor **global** de PvP para servidor Fabric 1.21.1.
 - Solo servidor: los clientes no necesitan instalar el mod.
 - PvP global para todas las dimensiones.
 - Estado runtime controlado manualmente.
-- Arranca con PvP desactivado en cada inicio.
+- Conserva el último estado tras reinicios, apagados y crashes.
+- Persistencia inmediata en `config/pvpmanagermystrix.json`.
+- Escritura mediante archivo temporal + reemplazo atómico cuando el sistema de archivos lo permite.
+- Si no existe configuración previa, el primer arranque usa PvP desactivado.
+- Si el archivo es ilegible o inválido, arranca con PvP desactivado por seguridad.
 - No modifica `server.properties`.
-- Bloquea daño directo e indirecto atribuible a jugadores mediante Fabric API.
+- Bloquea daño directo e indirecto atribuible a otros jugadores mediante Fabric API.
 - Las comprobaciones vanilla de `MinecraftServer#isPvpAllowed()` usan el estado del mod.
+
+## Persistencia
+
+El archivo generado tiene esta forma:
+
+```json
+{
+  "pvpEnabled": true
+}
+```
+
+Cada vez que se ejecuta un comando que cambia el estado, el nuevo valor se guarda
+inmediatamente. También se realiza un guardado adicional durante un apagado normal.
 
 ## Comandos
 
