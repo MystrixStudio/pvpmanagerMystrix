@@ -6,6 +6,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class PvpCommands {
@@ -84,7 +85,7 @@ public final class PvpCommands {
                 .append(Component.literal(".").withStyle(ChatFormatting.GRAY));
     }
 
-    private static Component prefix() {
+    private static MutableComponent prefix() {
         return Component.literal("[PvP] ").withStyle(ChatFormatting.GOLD);
     }
 }
